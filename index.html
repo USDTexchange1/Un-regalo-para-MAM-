@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Un Regalo para Mamá</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(135deg,#ff4d6d,#ff8fa3,#ffc2d1);
+  color:white;
+  overflow-x:hidden;
+}
+
+header{
+  text-align:center;
+  padding:20px;
+  font-size:26px;
+  font-weight:bold;
+  animation:glow 2s infinite;
+}
+
+@keyframes glow{
+  0%{text-shadow:0 0 5px white;}
+  50%{text-shadow:0 0 20px yellow;}
+  100%{text-shadow:0 0 5px white;}
+}
+
+/* BOTONES INFO */
+.top-buttons{
+  display:flex;
+  gap:10px;
+  padding:10px;
+}
+
+.top-buttons button{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:white;
+  color:#ff4d6d;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* CARDS */
+.card{
+  margin:10px;
+  padding:15px;
+  background:rgba(0,0,0,0.25);
+  border-radius:15px;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(10,1fr);
+  gap:6px;
+  padding:10px;
+}
+
+.num{
+  padding:10px;
+  text-align:center;
+  border-radius:6px;
+  background:rgba(255,255,255,0.25);
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.selected{
+  background:#22c55e !important;
+  color:black;
+}
+
+.sold{
+  background:#333;
+  color:#999;
+  pointer-events:none;
+}
+
+/* BOX */
+.box{
+  margin:10px;
+  padding:15px;
+  background:rgba(0,0,0,0.3);
+  border-radius:15px;
+}
+
+/* BUTTON */
+.action-btn{
+  width:100%;
+  padding:15px;
+  font-size:18px;
+  background:#ffea00;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+/* MODAL */
+.modal{
+  display:none;
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:rgba(0,0,0,0.8);
+  justify-content:center;
+  align-items:center;
+}
+
+.modal-content{
+  background:white;
+  color:black;
+  padding:20px;
+  border-radius:10px;
+  width:85%;
+}
+</style>
+</head>
+
+<body>
+
+<header>🎁🌸 UN REGALO PARA MAMÁ 🌸🎁</header>
+
+<!-- BOTONES INFO -->
+<div class="top-buttons">
+  <button onclick="info('how')">Cómo participar</button>
+  <button onclick="info('pay')">Formas de pago</button>
+</div>
+
+<div class="card">
+🏆 Premio por ganador:<br>
+📺 TV 42” | 📱 Samsung A50 | 🚲 Bicicleta eléctrica<br>
+⚡ Inversor 4000W | 🍚 Alimentos completos
+</div>
+
+<div class="card">
+🎟️ Selecciona tus números:
+<div class="grid" id="grid"></div>
+</div>
+
+<div class="box">
+🧾 Seleccionados: <span id="sel">0</span><br>
+💰 Total: $<span id="total">0</span> USD<br>
+
+<button class="action-btn" onclick="checkout()">📦 GENERAR COMPRA</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h3>🧾 FACTURA PROFESIONAL</h3>
+    <p id="factura"></p>
+    <button onclick="send()">Enviar por WhatsApp</button>
+  </div>
+</div>
+
+<script>
+
+let selected = JSON.parse(localStorage.getItem("selected") || "[]");
+let sold = JSON.parse(localStorage.getItem("sold") || "[]");
+
+const grid=document.getElementById("grid");
+
+/* GRID */
+for(let i=1;i<=100;i++){
+  let d=document.createElement("div");
+  let num=i.toString().padStart(2,'0');
+  d.innerText=num;
+  d.className="num";
+
+  if(sold.includes(num)) d.classList.add("sold");
+  if(selected.includes(num)) d.classList.add("selected");
+
+  d.onclick=()=>{
+    if(selected.includes(num)){
+      selected=selected.filter(x=>x!==num);
+      d.classList.remove("selected");
+    }else{
+      selected.push(num);
+      d.classList.add("selected");
+    }
+    save();
+    update();
+  };
+
+  grid.appendChild(d);
+}
+
+/* INFO */
+function info(type){
+  if(type==="how"){
+    alert("👉 Selecciona tus números en la cuadrícula.\n👉 Luego presiona 'Generar Compra'.\n👉 Recibirás tu factura por WhatsApp.");
+  }
+  if(type==="pay"){
+    alert("💳 Formas de pago:\n- Coordinadas por WhatsApp\n- Transferencia\n- Entrega en mano según disponibilidad");
+  }
+}
+
+/* SAVE */
+function save(){
+  localStorage.setItem("selected",JSON.stringify(selected));
+  localStorage.setItem("sold",JSON.stringify(sold));
+}
+
+/* UPDATE */
+function update(){
+  document.getElementById("sel").innerText=selected.length;
+  document.getElementById("total").innerText=selected.length*20;
+}
+
+/* FACTURA */
+function checkout(){
+
+  if(selected.length===0){
+    alert("Selecciona números 💖");
+    return;
+  }
+
+  let id="MAMA-"+Math.floor(Math.random()*99999);
+  let total=selected.length*20;
+
+  let factura=
+`🎁 UN REGALO PARA MAMÁ 🎁
+
+🧾 ID: ${id}
+
+🎟️ Números seleccionados:
+${selected.join(", ")}
+
+💰 Cantidad de números: ${selected.length}
+💵 Total a pagar: $${total} USD
+
+📌 Estado: Pendiente de pago
+📲 Pago coordinado por WhatsApp`;
+
+  document.getElementById("factura").innerText=factura;
+  document.getElementById("modal").style.display="flex";
+
+  window.msg=factura;
+}
+
+/* WHATSAPP */
+function send(){
+
+  selected.forEach(n=>{
+    if(!sold.includes(n)) sold.push(n);
+  });
+
+  save();
+
+  let url="https://wa.me/5358752291?text="+encodeURIComponent(window.msg);
+  window.open(url,"_blank");
+
+  location.reload();
+}
+
+update();
+</script>
+
+</body>
+</html>
