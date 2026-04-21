@@ -5,6 +5,8 @@
 <title>Un Regalo para Mamá</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<meta name="theme-color" content="#ff4d6d">
+
 <style>
 body{
   margin:0;
@@ -28,11 +30,12 @@ header{
   100%{text-shadow:0 0 5px white;}
 }
 
-/* BOTONES INFO */
+/* BOTONES */
 .top-buttons{
   display:flex;
   gap:10px;
   padding:10px;
+  flex-wrap:wrap;
 }
 
 .top-buttons button{
@@ -69,6 +72,13 @@ header{
   background:rgba(255,255,255,0.25);
   cursor:pointer;
   font-weight:bold;
+  transition:0.2s;
+}
+
+.num:hover{
+  transform:scale(1.1);
+  background:white;
+  color:#ff4d6d;
 }
 
 .selected{
@@ -120,6 +130,22 @@ header{
   padding:20px;
   border-radius:10px;
   width:85%;
+  max-height:80vh;
+  overflow:auto;
+}
+
+/* FLORES */
+.flor{
+  position:fixed;
+  top:-50px;
+  font-size:18px;
+  opacity:0.6;
+  animation:fall linear infinite;
+}
+
+@keyframes fall{
+  0%{transform:translateY(-50px);}
+  100%{transform:translateY(110vh);}
 }
 </style>
 </head>
@@ -128,10 +154,12 @@ header{
 
 <header>🎁🌸 UN REGALO PARA MAMÁ 🌸🎁</header>
 
-<!-- BOTONES INFO -->
+<!-- BOTONES -->
 <div class="top-buttons">
   <button onclick="info('how')">Cómo participar</button>
   <button onclick="info('pay')">Formas de pago</button>
+  <button onclick="info('full')">📌 Información completa</button>
+  <button onclick="openPremios()">Ver premios 🎁</button>
 </div>
 
 <div class="card">
@@ -152,7 +180,7 @@ header{
 <button class="action-btn" onclick="checkout()">📦 GENERAR COMPRA</button>
 </div>
 
-<!-- MODAL -->
+<!-- FACTURA -->
 <div class="modal" id="modal">
   <div class="modal-content">
     <h3>🧾 FACTURA PROFESIONAL</h3>
@@ -161,8 +189,35 @@ header{
   </div>
 </div>
 
+<!-- PREMIOS -->
+<div class="modal" id="modalPremios">
+  <div class="modal-content">
+    <h3>🎁 PREMIOS COMPLETOS</h3>
+    📺 Smart TV Hisense 42”<br>
+    📱 Samsung A50<br>
+    🚲 Bicicleta eléctrica Topman<br>
+    ⚡ Inversor 4000W<br>
+    🍚 30 lbs arroz<br>
+    🥩 30 lbs carne de cerdo (lomo deshuesado)<br>
+    🛢️ 5 litros de aceite<br><br>
+    💖 Cada ganador recibe el paquete completo<br><br>
+    <button onclick="closePremios()">Cerrar</button>
+  </div>
+</div>
+
 <script>
 
+/* FLORES */
+for(let i=0;i<15;i++){
+  let f=document.createElement("div");
+  f.className="flor";
+  f.innerHTML="🌸";
+  f.style.left=Math.random()*100+"vw";
+  f.style.animationDuration=(4+Math.random()*5)+"s";
+  document.body.appendChild(f);
+}
+
+/* STORAGE */
 let selected = JSON.parse(localStorage.getItem("selected") || "[]");
 let sold = JSON.parse(localStorage.getItem("sold") || "[]");
 
@@ -193,14 +248,56 @@ for(let i=1;i<=100;i++){
   grid.appendChild(d);
 }
 
-/* INFO */
+/* INFO COMPLETA */
 function info(type){
   if(type==="how"){
-    alert("👉 Selecciona tus números en la cuadrícula.\n👉 Luego presiona 'Generar Compra'.\n👉 Recibirás tu factura por WhatsApp.");
+    alert("👉 Selecciona números\n👉 Genera compra\n👉 Envía por WhatsApp");
   }
+
   if(type==="pay"){
-    alert("💳 Formas de pago:\n- Coordinadas por WhatsApp\n- Transferencia\n- Entrega en mano según disponibilidad");
+    alert("💳 Pago coordinado por WhatsApp");
   }
+
+  if(type==="full"){
+    alert(
+`🎁 UN REGALO PARA MAMÁ - INFORMACIÓN COMPLETA
+
+📌 CÓMO PARTICIPAR:
+1. Selecciona números
+2. Presiona GENERAR COMPRA
+3. Envía por WhatsApp
+4. Coordina pago
+
+💰 PRECIO:
+$20 USD por número
+
+📦 ENTREGA:
+- Toda la isla de Cuba 🇨🇺
+- Coordinación por WhatsApp
+- Entrega directa según ubicación
+
+🏆 PREMIOS:
+TV 42”
+Samsung A50
+Bicicleta eléctrica
+Inversor 4000W
+Alimentos completos
+
+⏰ RESULTADO:
+Fecha oficial del sorteo
+
+📲 CONTACTO:
+Solo WhatsApp`
+    );
+  }
+}
+
+/* PREMIOS */
+function openPremios(){
+  document.getElementById("modalPremios").style.display="flex";
+}
+function closePremios(){
+  document.getElementById("modalPremios").style.display="none";
 }
 
 /* SAVE */
@@ -217,38 +314,30 @@ function update(){
 
 /* FACTURA */
 function checkout(){
-
   if(selected.length===0){
     alert("Selecciona números 💖");
     return;
   }
 
-  let id="MAMA-"+Math.floor(Math.random()*99999);
+  let id="MAMA-"+Date.now();
   let total=selected.length*20;
 
-  let factura=
+  let msg=
 `🎁 UN REGALO PARA MAMÁ 🎁
 
 🧾 ID: ${id}
 
-🎟️ Números seleccionados:
-${selected.join(", ")}
+🎟️ ${selected.join(", ")}
+💰 Total: $${total} USD`;
 
-💰 Cantidad de números: ${selected.length}
-💵 Total a pagar: $${total} USD
-
-📌 Estado: Pendiente de pago
-📲 Pago coordinado por WhatsApp`;
-
-  document.getElementById("factura").innerText=factura;
+  document.getElementById("factura").innerText=msg;
   document.getElementById("modal").style.display="flex";
 
-  window.msg=factura;
+  window.msg=msg;
 }
 
 /* WHATSAPP */
 function send(){
-
   selected.forEach(n=>{
     if(!sold.includes(n)) sold.push(n);
   });
@@ -265,4 +354,4 @@ update();
 </script>
 
 </body>
-</html>
+      </html>
